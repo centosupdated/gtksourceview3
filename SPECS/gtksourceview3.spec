@@ -1,23 +1,25 @@
-%define gtk_version 3.0.0
+%define gtk_version 3.13.7
 
 %define po_package gtksourceview-3.0
 
 Summary: A library for viewing source files
 Name: gtksourceview3
-Version: 3.8.1
-Release: 4%{?dist}
-License: LGPLv2+ and GPLv2+
-# the library itself is LGPL, some .lang files are GPL
+Version: 3.14.3
+Release: 1%{?dist}
+License: LGPLv2+
 Group: System Environment/Libraries
 URL: http://gtksourceview.sourceforge.net/
 #VCS: git:git://git.gnome.org/gtksourceview
-Source0: http://download.gnome.org/sources/gtksourceview/3.8/gtksourceview-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/gtksourceview/3.14/gtksourceview-%{version}.tar.xz
 BuildRequires: libxml2-devel
 BuildRequires: gtk3-devel >= %{gtk_version}
 BuildRequires: glade-devel
 BuildRequires: intltool >= 0.35
 BuildRequires: gettext
 BuildRequires: gobject-introspection-devel
+BuildRequires: vala-tools
+
+Requires: gtk3%{?_isa} >= %{gtk_version}
 
 %description
 GtkSourceView is a text widget that extends the standard GTK+
@@ -30,9 +32,7 @@ This package contains version 3 of GtkSourceView. The older version
 %package devel
 Summary: Files to compile applications that use gtksourceview3
 Group: Development/Libraries
-Requires: %{name} = %{version}-%{release}
-Requires: gtk3-devel >= %{gtk_version}
-Requires: libxml2-devel
+Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
 gtksourceview3-devel contains the files required to compile
@@ -51,8 +51,6 @@ make install DESTDIR=$RPM_BUILD_ROOT
 
 # remove unwanted files
 rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
-rm -f $RPM_BUILD_ROOT%{_datadir}/gtksourceview-3.0/language-specs/check.sh
-rm -f $RPM_BUILD_ROOT%{_datadir}/gtksourceview-3.0/language-specs/convert.py
 
 %find_lang %{po_package}
 
@@ -61,14 +59,12 @@ rm -f $RPM_BUILD_ROOT%{_datadir}/gtksourceview-3.0/language-specs/convert.py
 %postun -p /sbin/ldconfig
 
 %files -f %{po_package}.lang
-%defattr(-,root,root,-)
 %doc README AUTHORS COPYING NEWS MAINTAINERS
 %{_datadir}/gtksourceview-3.0
 %{_libdir}/*.so.*
 %{_libdir}/girepository-1.0/GtkSource-3.0.typelib
 
 %files devel
-%defattr(-,root,root,-)
 %{_includedir}/gtksourceview-3.0
 %{_datadir}/gtk-doc/html/*
 %{_libdir}/pkgconfig/*.pc
@@ -77,8 +73,16 @@ rm -f $RPM_BUILD_ROOT%{_datadir}/gtksourceview-3.0/language-specs/convert.py
 %dir %{_datadir}/glade
 %dir %{_datadir}/glade/catalogs
 %{_datadir}/glade/catalogs/gtksourceview.xml
+%dir %{_datadir}/vala
+%dir %{_datadir}/vala/vapi
+%{_datadir}/vala/vapi/gtksourceview-3.0.deps
+%{_datadir}/vala/vapi/gtksourceview-3.0.vapi
 
 %changelog
+* Thu Jan 08 2015 David King <amigadave@amigadave.com> - 3.14.3-1
+- Update to 3.14.3
+- Resolves: #1174500
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.1-4
 - Mass rebuild 2014-01-24
 
