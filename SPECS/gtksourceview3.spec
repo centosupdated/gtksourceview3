@@ -5,13 +5,14 @@
 
 Name: gtksourceview3
 Version: 3.24.8
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: A library for viewing source files
 
 License: LGPLv2+
 URL: https://wiki.gnome.org/Projects/GtkSourceView
 Source0: https://download.gnome.org/sources/gtksourceview/3.24/gtksourceview-%{version}.tar.xz
 
+BuildRequires: git
 BuildRequires: pkgconfig(gdk-pixbuf-2.0)
 BuildRequires: pkgconfig(gladeui-2.0)
 BuildRequires: pkgconfig(gobject-introspection-1.0)
@@ -25,6 +26,8 @@ BuildRequires: vala
 
 Requires: glib2%{?_isa} >= %{glib_version}
 Requires: gtk3%{?_isa} >= %{gtk_version}
+
+Patch0001: 0001-contextengine-clear-invalid-ranges-if-BOM-is-found.patch
 
 %description
 GtkSourceView is a text widget that extends the standard GTK+
@@ -51,13 +54,13 @@ The gtksourceview3-tests package contains tests that can be used to verify
 the functionality of the installed gtksourceview package.
 
 %prep
-%setup -q -n gtksourceview-%{version}
+%autosetup -S git -n gtksourceview-%{version}
 
 %build
 %configure --disable-gtk-doc --disable-static --enable-glade-catalog \
  --enable-installed-tests
 
-make %{?_smp_mflags}
+make %{?_smp_mflags} CFLAGS="$RPM_OPT_FLAGS -Wno-error"
 
 %install
 %make_install
@@ -97,6 +100,10 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
 %{_datadir}/installed-tests/gtksourceview-3.0/
 
 %changelog
+* Thu May 14 2020 Ray Strode <rstrode@redhat.com> - 3.24.8-2
+- Fix crash
+  Resolves: #1372988
+
 * Tue Jun 26 2018 Kalev Lember <klember@redhat.com> - 3.24.8-1
 - Update to 3.24.8
 - Resolves: #1569278
